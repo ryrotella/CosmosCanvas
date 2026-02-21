@@ -17,6 +17,7 @@ class WebSocketManager {
 
         guard let url = URL(string: "ws://localhost:3001?user=\(sessionId)") else { return }
         task = URLSession.shared.webSocketTask(with: url)
+        task?.maximumMessageSize = 16 * 1024 * 1024  // 16 MB (default is 1 MB)
         task?.resume()
         print("[ws] Connecting as session \"\(sessionId)\"")
         startListening()
@@ -79,6 +80,7 @@ class WebSocketManager {
                     self.task?.cancel(with: .goingAway, reason: nil)
                     guard let url = URL(string: "ws://localhost:3001?user=\(self.sessionId)") else { return }
                     self.task = URLSession.shared.webSocketTask(with: url)
+                    self.task?.maximumMessageSize = 16 * 1024 * 1024
                     self.task?.resume()
                     print("[ws] Reconnecting as session \"\(self.sessionId)\"")
                 }

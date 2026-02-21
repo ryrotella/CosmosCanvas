@@ -109,8 +109,8 @@ struct CentralAINodeView: View {
         .glassMorphism(
             cornerRadius: 20,
             tint: .white,
-            tintOpacity: 0.85,
-            borderOpacity: 0.4,
+            tintOpacity: 0.15,
+            borderOpacity: 0.5,
             shadowRadius: 16,
             shadowY: 8
         )

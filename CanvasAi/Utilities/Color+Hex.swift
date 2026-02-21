@@ -62,21 +62,26 @@ struct GlassMorphism: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(.ultraThinMaterial)
-                    .shadow(color: .black.opacity(0.08), radius: shadowRadius, y: shadowY)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(tint.opacity(tintOpacity))
+                ZStack {
+                    // Solid white base for readability
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .fill(Color.white.opacity(0.85))
+                    // Frosted material on top for glass feel
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .fill(.thinMaterial)
+                    // Color tint
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .fill(tint.opacity(tintOpacity))
+                }
+                .shadow(color: .black.opacity(0.12), radius: shadowRadius, y: shadowY)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                .white.opacity(borderOpacity),
-                                .white.opacity(borderOpacity * 0.3)
+                                Color.black.opacity(borderOpacity * 0.3),
+                                Color.black.opacity(borderOpacity * 0.1)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing

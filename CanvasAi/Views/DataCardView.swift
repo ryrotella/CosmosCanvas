@@ -113,18 +113,18 @@ struct DataCardView: View {
         .glassMorphism(
             cornerRadius: 12,
             tint: .white,
-            tintOpacity: 0.82,
-            borderOpacity: 0.4,
-            shadowRadius: 8,
-            shadowY: 4
+            tintOpacity: 0.15,
+            borderOpacity: 0.5,
+            shadowRadius: 10,
+            shadowY: 5
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(
                     isSelected
                         ? Color.terracotta
-                        : Color.cardBorder,
-                    lineWidth: isSelected ? 2 : 1
+                        : Color.black.opacity(0.12),
+                    lineWidth: isSelected ? 2.5 : 1
                 )
         )
         // 2.5D tilt toward center

@@ -6,6 +6,7 @@ struct CardDetailView: View {
     let connections: [Connection]
     let items: [CanvasItem]
     let onPrompt: (String, String) async -> Void  // (nodeId, question)
+    let onUpdateContent: (String, String) -> Void  // (nodeId, newContent)
     let onDelete: (String) -> Void               // (nodeId)
     let onDismiss: () -> Void
 
@@ -16,7 +17,10 @@ struct CardDetailView: View {
 
     @State private var promptText = ""
     @State private var isLoading = false
+    @State private var isEditing = false
+    @State private var editText = ""
     @FocusState private var isPromptFocused: Bool
+    @FocusState private var isEditFocused: Bool
 
     var body: some View {
         if let item {
@@ -28,7 +32,7 @@ struct CardDetailView: View {
     func cardContent(item: CanvasItem) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Top bar: group badge + close button
+                // Top bar: group badge + action buttons
                 HStack {
                     if let group = item.group {
                         Text(group.label)
@@ -40,6 +44,26 @@ struct CardDetailView: View {
                             .clipShape(Capsule())
                     }
                     Spacer()
+
+                    // Edit button (text cards only)
+                    if item.type == .text && !isEditing {
+                        Button {
+                            editText = item.content
+                            isEditing = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                isEditFocused = true
+                            }
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(Color.terracotta.opacity(0.7))
+                                .frame(width: 28, height: 28)
+                                .background(Color.terracotta.opacity(0.08))
+                                .clipShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
                     Button {
                         onDelete(item.id)
                     } label: {
@@ -63,11 +87,51 @@ struct CardDetailView: View {
                     .buttonStyle(.plain)
                 }
 
-                // Content preview
-                Text(item.content.prefix(100) + (item.content.count > 100 ? "..." : ""))
-                    .font(.system(size: 22, design: .serif))
-                    .foregroundStyle(.primary)
-                    .lineLimit(4)
+                // Content area — editable for text cards
+                if isEditing {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextField("Edit your note...", text: $editText, axis: .vertical)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 16, design: .serif))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2...20)
+                            .focused($isEditFocused)
+                            .padding(12)
+                            .background(Color.primary.opacity(0.03))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(Color.terracotta.opacity(0.3), lineWidth: 1)
+                            )
+
+                        HStack(spacing: 8) {
+                            Button("Save") {
+                                let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+                                if !trimmed.isEmpty {
+                                    onUpdateContent(item.id, trimmed)
+                                }
+                                isEditing = false
+                                isEditFocused = false
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.terracotta)
+                            .controlSize(.small)
+
+                            Button("Cancel") {
+                                isEditing = false
+                                isEditFocused = false
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                } else {
+                    // Show full content (not truncated)
+                    Text(item.content)
+                        .font(.system(size: 18, design: .serif))
+                        .foregroundStyle(.primary)
+                        .textSelection(.enabled)
+                }
 
                 // Tags
                 if !item.tags.isEmpty {
@@ -189,18 +253,13 @@ struct CardDetailView: View {
         .glassMorphism(
             cornerRadius: 20,
             tint: .white,
-            tintOpacity: 0.3,
-            borderOpacity: 0.3,
+            tintOpacity: 0.15,
+            borderOpacity: 0.5,
             shadowRadius: 24,
             shadowY: 12
         )
         .transition(.scale(scale: 0.9).combined(with: .opacity))
-        .onAppear {
-            // Give the view time to render before grabbing focus
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                isPromptFocused = true
-            }
-        }
+        // No auto-focus on prompt — let user click it when ready
     }
 
     // MARK: - Helpers

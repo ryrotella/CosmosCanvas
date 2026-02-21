@@ -206,19 +206,10 @@ struct InfiniteCanvasView: View {
                     .position(cardCenter)
                     .gesture(cardDragGesture(for: item, center: center))
                     .onTapGesture(count: 2) {
-                        if item.type == .text {
-                            // Double-tap text card → inline edit
-                            editingItemId = item.id
-                            editingText = item.content
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                editingFocused = true
-                            }
-                        } else {
-                            // Double-tap non-text card → open detail
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                selectedItemId = item.id
-                                viewModel.detailItem = item
-                            }
+                        // Double-tap any card → open detail modal
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            selectedItemId = item.id
+                            viewModel.detailItem = item
                         }
                     }
                     .onTapGesture(count: 1) {
@@ -246,7 +237,7 @@ struct InfiniteCanvasView: View {
                 Spacer()
                 Text("\(Int(scale * 100))%")
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary.opacity(0.7))
+                    .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .accessibilityIdentifier("zoomIndicator")
                     .padding(.trailing, 24)
@@ -272,7 +263,7 @@ struct InfiniteCanvasView: View {
             HStack {
                 Text("Scroll to pan \u{00B7} Pinch to zoom \u{00B7} Double-click to add note \u{00B7} Click to select, double-click to inspect \u{00B7} \u{2318}K to prompt")
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary.opacity(0.5))
+                    .foregroundStyle(.black)
                     .padding(.leading, 24)
                     .padding(.bottom, 24)
                 Spacer()
@@ -479,8 +470,8 @@ struct InlineNoteEditor: View {
             .glassMorphism(
                 cornerRadius: 12,
                 tint: .white,
-                tintOpacity: 0.55,
-                borderOpacity: 0.0,
+                tintOpacity: 0.15,
+                borderOpacity: 0.4,
                 shadowRadius: 8,
                 shadowY: 4
             )
@@ -502,13 +493,17 @@ struct ConnectionStatusView: View {
                 .fill(isConnected ? Color.green : Color.red)
                 .frame(width: 8, height: 8)
             Text(isConnected ? "Connected" : "Reconnecting...")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.primary.opacity(0.7))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(.ultraThinMaterial)
+        .background(
+            Capsule().fill(Color.white.opacity(0.8))
+                .overlay(Capsule().fill(.thinMaterial))
+        )
         .clipShape(Capsule())
+        .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
         .animation(.easeInOut(duration: 0.3), value: isConnected)
     }
 }
@@ -549,8 +544,8 @@ struct OnboardingView: View {
         .glassMorphism(
             cornerRadius: 20,
             tint: .white,
-            tintOpacity: 0.3,
-            borderOpacity: 0.3,
+            tintOpacity: 0.15,
+            borderOpacity: 0.5,
             shadowRadius: 20,
             shadowY: 10
         )

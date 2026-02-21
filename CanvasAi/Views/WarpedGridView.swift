@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Warped perspective grid background — ported from teammate's CanvasAi_hack
 struct WarpedGridView: View {
-    private let lineColor = Color.terracotta.opacity(0.7)
+    private let lineColor = Color.terracotta.opacity(0.15)
     private let bgColor = Color.canvasBackground
 
     private let lineCount: Int = 5

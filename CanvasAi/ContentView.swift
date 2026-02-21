@@ -61,6 +61,9 @@ struct ContentView: View {
                     onPrompt: { nodeId, question in
                         await viewModel.handleCardPrompt(nodeId: nodeId, question: question)
                     },
+                    onUpdateContent: { nodeId, newContent in
+                        viewModel.updateNodeContent(id: nodeId, content: newContent)
+                    },
                     onDelete: { nodeId in
                         viewModel.deleteNode(id: nodeId)
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
@@ -98,9 +101,10 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "gearshape")
                             .font(.system(size: 14))
-                            .foregroundStyle(.secondary.opacity(0.6))
+                            .foregroundStyle(.primary.opacity(0.5))
                             .frame(width: 28, height: 28)
-                            .background(.ultraThinMaterial)
+                            .background(Color.white.opacity(0.7))
+                            .background(.thinMaterial)
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)

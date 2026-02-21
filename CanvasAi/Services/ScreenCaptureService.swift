@@ -2,20 +2,24 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-@Observable
+@MainActor @Observable
 class ScreenCaptureService {
-    private var timer: Timer?
+    private var captureTask: Task<Void, Never>?
 
     func start(api: APIService) {
-        print("[screen] Starting context capture (every 10s)")
-        timer = Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
-            self?.captureActiveWindowContext(api: api)
+        print("[screen] Starting context capture (every 30s)")
+        captureTask = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                guard !Task.isCancelled else { return }
+                captureActiveWindowContext(api: api)
+            }
         }
     }
 
     func stop() {
-        timer?.invalidate()
-        timer = nil
+        captureTask?.cancel()
+        captureTask = nil
     }
 
     private func captureActiveWindowContext(api: APIService) {

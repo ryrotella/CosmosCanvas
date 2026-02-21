@@ -9,14 +9,14 @@ struct UndoToastView: View {
         HStack(spacing: 16) {
             Text(reason)
                 .font(.system(size: 13))
-                .foregroundColor(.primary.opacity(0.8))
+                .foregroundStyle(.primary.opacity(0.8))
 
             Button {
                 onUndo()
             } label: {
                 Text("Undo")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.terracotta)
+                    .foregroundStyle(Color.terracotta)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
                     .background(Color.terracotta.opacity(0.15))

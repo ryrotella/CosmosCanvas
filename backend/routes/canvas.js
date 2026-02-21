@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { upsertCanvasItem, removeCanvasItem, getCanvasItems } from "../state.js";
+import { upsertCanvasItem, removeCanvasItem, removeConnectionsForItem, getCanvasItems } from "../state.js";
 
 const router = Router();
 
@@ -29,6 +29,7 @@ router.post("/items/batch", async (req, res) => {
 
 router.delete("/items/:id", async (req, res) => {
   await removeCanvasItem(req.sessionId, req.params.id);
+  await removeConnectionsForItem(req.sessionId, req.params.id);
   res.json({ ok: true });
 });
 

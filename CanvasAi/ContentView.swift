@@ -4,6 +4,8 @@ import SwiftUI
 struct ContentView: View {
     @State private var viewModel = CanvasViewModel()
     @State private var promptExpanded = false
+    @State private var showSettings = false
+    @AppStorage("screenCaptureConsent") private var screenCaptureConsent = false
 
     var body: some View {
         ZStack {
@@ -16,7 +18,7 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             // Layer 3: Infinite canvas (pan/zoom/drag + all canvas content)
-            InfiniteCanvasView(viewModel: viewModel)
+            InfiniteCanvasView(viewModel: viewModel, promptExpanded: promptExpanded)
 
             // Layer 4: Ambient label (bottom center overlay)
             VStack {
@@ -39,21 +41,39 @@ struct ContentView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
-            // Layer 6: Card prompt (when card selected)
-            if let prompt = viewModel.activeCardPrompt {
-                GeometryReader { geo in
-                    CardPromptView(
-                        nodeId: prompt.nodeId,
-                        position: prompt.position,
-                        canvasCenter: CGPoint(x: geo.size.width / 2, y: geo.size.height / 2),
-                        scale: 1.0,
-                        offset: .zero,
-                        onSubmit: { nodeId, question in
-                            await viewModel.handleCardPrompt(nodeId: nodeId, question: question)
-                        },
-                        onDismiss: { viewModel.activeCardPrompt = nil }
-                    )
-                }
+            // Layer 6: Card detail overlay (dimmed backdrop + detail modal)
+            if viewModel.detailItem != nil {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            viewModel.detailItem = nil
+                        }
+                    }
+                    .zIndex(50)
+            }
+
+            if let detailItem = viewModel.detailItem {
+                CardDetailView(
+                    itemId: detailItem.id,
+                    connections: viewModel.connections,
+                    items: viewModel.items,
+                    onPrompt: { nodeId, question in
+                        await viewModel.handleCardPrompt(nodeId: nodeId, question: question)
+                    },
+                    onDelete: { nodeId in
+                        viewModel.deleteNode(id: nodeId)
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            viewModel.detailItem = nil
+                        }
+                    },
+                    onDismiss: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            viewModel.detailItem = nil
+                        }
+                    }
+                )
+                .zIndex(51)
             }
 
             // Layer 7: Empty state glass card
@@ -61,47 +81,91 @@ struct ContentView: View {
                 GlassCardView()
             }
 
-            // Layer 8: Output card (when AI overview has data)
-            if viewModel.overview.hasContent && !promptExpanded {
-                VStack {
-                    HStack {
-                        Spacer()
-                        OutputCardView(
-                            overview: viewModel.overview,
-                            onSuggestionTap: { suggestion in
-                                Task {
-                                    do { try await viewModel.api.infer(input: suggestion) }
-                                    catch { print("[api] OutputCard suggestion error: \(error.localizedDescription)") }
-                                }
-                            }
-                        )
-                        .padding(.trailing, 24)
-                    }
-                    Spacer()
-                }
-                .padding(.top, 24)
-                .zIndex(5)
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
-            }
-
-            // Layer 9: Animated prompt bar (mouse-following circle → text input)
+            // Layer 8: Animated prompt bar (mouse-following circle → text input)
             AnimatedPromptBarView(
                 onSubmit: { text in
-                    Task {
-                        do { try await viewModel.api.infer(input: text) }
-                        catch { print("[api] Prompt bar infer error: \(error.localizedDescription)") }
-                    }
+                    viewModel.addNode(type: .text, content: text)
                 },
                 isExpanded: $promptExpanded
             )
             .zIndex(20)
+
+            // Layer 9: Settings gear (top-left)
+            VStack {
+                HStack {
+                    Button {
+                        showSettings.toggle()
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 14))
+                            .foregroundStyle(.secondary.opacity(0.6))
+                            .frame(width: 28, height: 28)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .popover(isPresented: $showSettings, arrowEdge: .bottom) {
+                        SettingsPopoverView(
+                            screenCaptureEnabled: $screenCaptureConsent,
+                            onToggleScreenCapture: { enabled in
+                                viewModel.setScreenCapture(enabled: enabled)
+                            }
+                        )
+                    }
+                    .padding(.leading, 16)
+                    .padding(.top, 12)
+                    Spacer()
+                }
+                Spacer()
+            }
+            .zIndex(25)
         }
-        .animation(.easeInOut(duration: 0.3), value: promptExpanded)
-        .animation(.easeInOut(duration: 0.3), value: viewModel.undoSnapshot != nil)
-        .animation(.easeInOut(duration: 0.5), value: viewModel.items.isEmpty)
-        .animation(.easeInOut(duration: 0.5), value: viewModel.overview.hasContent)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: promptExpanded)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.undoSnapshot != nil)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.items.isEmpty)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.detailItem?.id)
+        .accessibilityIdentifier("contentView")
         .onAppear {
             viewModel.start()
+            // Restore screen capture preference (only starts if user previously opted in)
+            if screenCaptureConsent {
+                viewModel.setScreenCapture(enabled: true)
+            }
         }
+    }
+}
+
+// MARK: - Settings Popover
+
+struct SettingsPopoverView: View {
+    @Binding var screenCaptureEnabled: Bool
+    let onToggleScreenCapture: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Privacy")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.primary)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle(isOn: $screenCaptureEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Context awareness")
+                            .font(.system(size: 12, weight: .medium))
+                        Text("Shares your active window title with the AI to provide contextual suggestions.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .onChange(of: screenCaptureEnabled) { _, newValue in
+                    onToggleScreenCapture(newValue)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 280)
     }
 }

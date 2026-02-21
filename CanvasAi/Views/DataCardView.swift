@@ -6,6 +6,7 @@ struct DataCardView: View {
     let isSelected: Bool
     let tilt: (rotateX: Double, rotateY: Double)
 
+    @State private var decodedImage: NSImage?
     @State private var remoteImage: NSImage?
     @State private var isLoadingImage = false
 
@@ -16,7 +17,7 @@ struct DataCardView: View {
             case .text:
                 Text(item.content)
                     .font(.system(size: 14))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 280, alignment: .leading)
@@ -25,22 +26,16 @@ struct DataCardView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "link")
                         .font(.system(size: 14))
-                        .foregroundColor(.terracotta)
+                        .foregroundStyle(Color.terracotta)
                     Text(displayURL(item.content))
                         .font(.system(size: 13))
-                        .foregroundColor(.terracotta)
+                        .foregroundStyle(Color.terracotta)
                         .lineLimit(2)
                 }
                 .frame(maxWidth: 300, alignment: .leading)
 
             case .image:
-                if let nsImage = decodeBase64Image(item.content) {
-                    Image(nsImage: nsImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 300, maxHeight: 300)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                } else if let nsImage = remoteImage {
+                if let nsImage = decodedImage ?? remoteImage {
                     Image(nsImage: nsImage)
                         .resizable()
                         .scaledToFit()
@@ -56,13 +51,10 @@ struct DataCardView: View {
                                     ProgressView()
                                 } else {
                                     Image(systemName: "photo")
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                         )
-                        .task {
-                            await loadRemoteImage(item.content)
-                        }
                 }
 
             case .drawing:
@@ -72,7 +64,7 @@ struct DataCardView: View {
                     .frame(width: 120, height: 80)
                     .overlay(
                         Image(systemName: "scribble")
-                            .foregroundColor(.terracotta.opacity(0.6))
+                            .foregroundStyle(Color.terracotta.opacity(0.6))
                     )
             }
 
@@ -81,13 +73,13 @@ struct DataCardView: View {
                 FlowLayout(spacing: 4) {
                     ForEach(item.tags, id: \.self) { tag in
                         Text(tag)
-                            .font(.system(size: 10))
+                            .font(.system(size: 10, weight: .medium))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
-                            .background(Color.terracotta.opacity(0.12))
-                            .foregroundColor(.terracotta)
+                            .background(Color.terracotta.opacity(0.18))
+                            .foregroundStyle(Color.terracotta)
                             .clipShape(Capsule())
-                            .overlay(Capsule().stroke(Color.terracotta.opacity(0.25), lineWidth: 1))
+                            .overlay(Capsule().stroke(Color.terracotta.opacity(0.35), lineWidth: 1))
                     }
                 }
             }
@@ -101,7 +93,7 @@ struct DataCardView: View {
                     Text(note)
                         .font(.system(size: 11))
                         .italic()
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .padding(.leading, 8)
                         .padding(.vertical, 4)
                 }
@@ -114,15 +106,15 @@ struct DataCardView: View {
                 Text(group.label.uppercased())
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(0.6)
-                    .foregroundColor(.terracotta)
+                    .foregroundStyle(Color.terracotta)
             }
         }
         .padding(12)
         .glassMorphism(
             cornerRadius: 12,
             tint: .white,
-            tintOpacity: 0.55,
-            borderOpacity: 0.0,
+            tintOpacity: 0.82,
+            borderOpacity: 0.4,
             shadowRadius: 8,
             shadowY: 4
         )
@@ -131,13 +123,24 @@ struct DataCardView: View {
                 .strokeBorder(
                     isSelected
                         ? Color.terracotta
-                        : Color.cardBorder.opacity(0.6),
+                        : Color.cardBorder,
                     lineWidth: isSelected ? 2 : 1
                 )
         )
         // 2.5D tilt toward center
         .rotation3DEffect(.degrees(tilt.rotateX), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
         .rotation3DEffect(.degrees(tilt.rotateY), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .task(id: item.content) {
+            if item.type == .image {
+                decodedImage = nil
+                remoteImage = nil
+                if item.content.hasPrefix("data:") {
+                    decodedImage = decodeBase64Image(item.content)
+                } else {
+                    await loadRemoteImage(item.content)
+                }
+            }
+        }
     }
 
     // MARK: - Helpers
@@ -152,7 +155,7 @@ struct DataCardView: View {
         return cleaned
     }
 
-    /// Decode base64 data URIs synchronously (cheap, in-memory only)
+    /// Decode base64 data URIs (cached via @State, not called in body)
     private func decodeBase64Image(_ content: String) -> NSImage? {
         guard content.hasPrefix("data:") else { return nil }
         guard let commaIndex = content.firstIndex(of: ",") else { return nil }

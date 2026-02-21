@@ -15,6 +15,8 @@ struct AnimatedPromptBarView: View {
     @State private var promptText: String = ""
     @FocusState private var isFocused: Bool
     @State private var mouseMonitor: Any?
+    @State private var lastScreenCx: CGFloat = 700
+    @State private var lastAnchorY: CGFloat = 850
 
     private let circleSize: CGFloat = 44
     private let expandedWidth: CGFloat = 400
@@ -50,16 +52,10 @@ struct AnimatedPromptBarView: View {
                     .rotationEffect(.degrees(rollRotation))
                     .position(x: posX, y: posY)
                     .animation(phase == .circle ? .smooth(duration: 0.15) : nil, value: mousePos)
-                    .onTapGesture(count: 2) {
-                        if phase == .expanded || phase == .expanding {
-                            collapseAnimation(screenCx: screenCx, anchorY: anchorY)
-                        }
-                    }
-                    .onTapGesture(count: 1) {
-                        if phase == .circle {
-                            expandAnimation(screenCx: screenCx, anchorY: anchorY)
-                        }
-                    }
+            }
+            .onChange(of: geo.size) { _, newSize in
+                lastScreenCx = newSize.width / 2
+                lastAnchorY = newSize.height - 50
             }
         }
         .allowsHitTesting(phase != .circle)
@@ -69,16 +65,23 @@ struct AnimatedPromptBarView: View {
                 GeometryReader { geo in
                     GlassCircleIndicator()
                         .frame(width: circleSize, height: circleSize)
-                        .position(x: mousePos.x, y: mousePos.y)
-                        .animation(.smooth(duration: 0.15), value: mousePos)
+                        .contentShape(Circle())
+                        .accessibilityIdentifier("promptCircle")
                         .onTapGesture {
                             expandAnimation(
                                 screenCx: geo.size.width / 2,
                                 anchorY: geo.size.height - 50
                             )
                         }
+                        .position(x: mousePos.x, y: mousePos.y)
+                        .animation(.smooth(duration: 0.15), value: mousePos)
                 }
+                .allowsHitTesting(true) // Only the circle itself is hit-testable
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .canvasSearch)) { _ in
+            guard phase == .circle else { return }
+            expandAnimation(screenCx: lastScreenCx, anchorY: lastAnchorY)
         }
         .onAppear {
             startMouseTracking()
@@ -104,6 +107,7 @@ struct AnimatedPromptBarView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(.white)
                         .focused($isFocused)
+                        .accessibilityIdentifier("promptTextField")
                         .onSubmit {
                             submitPrompt(screenCx: screenCx, anchorY: anchorY)
                         }
@@ -116,6 +120,7 @@ struct AnimatedPromptBarView: View {
                             .foregroundStyle(.white.opacity(0.8))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("promptSubmitButton")
                 }
                 .padding(.horizontal, 16)
                 .transition(.opacity.animation(.easeIn(duration: 0.2)))

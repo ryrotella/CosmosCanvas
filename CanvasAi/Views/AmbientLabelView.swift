@@ -16,9 +16,9 @@ struct AmbientLabelView: View {
             if visible && !currentText.isEmpty {
                 HStack(spacing: 0) {
                     Text(String(currentText.prefix(revealedCount)))
-                        .foregroundColor(.primary.opacity(0.85))
+                        .foregroundStyle(.primary.opacity(0.85))
                     Text(String(currentText.dropFirst(revealedCount)))
-                        .foregroundColor(.primary.opacity(0.3))
+                        .foregroundStyle(.primary.opacity(0.3))
                 }
                 .font(.system(size: 14))
                 .padding(.horizontal, 24)
@@ -59,16 +59,21 @@ struct AmbientLabelView: View {
         visible = true
 
         // Typewriter reveal at 25ms per character
+        let totalChars = newText.count
         typewriterTimer = Timer.scheduledTimer(withTimeInterval: 0.025, repeats: true) { timer in
-            revealedCount += 1
-            if revealedCount >= newText.count {
-                timer.invalidate()
+            DispatchQueue.main.async {
+                revealedCount += 1
+                if revealedCount >= totalChars {
+                    timer.invalidate()
+                }
             }
         }
 
         // Auto-hide after 6 seconds
         hideTimer = Timer.scheduledTimer(withTimeInterval: 6.0, repeats: false) { _ in
-            visible = false
+            DispatchQueue.main.async {
+                visible = false
+            }
         }
     }
 }

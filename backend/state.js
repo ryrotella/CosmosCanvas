@@ -33,6 +33,7 @@ function defaultState(sessionId) {
       dietary_notes: "",
     },
     canvas_items: [],
+    connections: [],
     recent_inputs: [],
     overview: {
       themes: [],
@@ -262,6 +263,41 @@ export function setItemIntelligence(sessionId, itemId, intelligence) {
 export async function getItemsWithoutIntelligence(sessionId) {
   const state = await readState(sessionId);
   return state.canvas_items.filter((i) => !i.item_intelligence);
+}
+
+// Connections
+export function addConnection(sessionId, connection) {
+  return withLock(sessionId, async () => {
+    const state = await readState(sessionId);
+    if (!state.connections) state.connections = [];
+    // Prevent duplicates
+    const exists = state.connections.some(
+      (c) =>
+        (c.from_item_id === connection.from_item_id && c.to_item_id === connection.to_item_id) ||
+        (c.from_item_id === connection.to_item_id && c.to_item_id === connection.from_item_id)
+    );
+    if (!exists) {
+      state.connections.push({
+        id: `conn-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`,
+        from_item_id: connection.from_item_id,
+        to_item_id: connection.to_item_id,
+        label: connection.label,
+        strength: connection.strength || "subtle",
+      });
+      await writeState(sessionId, state);
+    }
+  });
+}
+
+export function removeConnectionsForItem(sessionId, itemId) {
+  return withLock(sessionId, async () => {
+    const state = await readState(sessionId);
+    if (!state.connections) return;
+    state.connections = state.connections.filter(
+      (c) => c.from_item_id !== itemId && c.to_item_id !== itemId
+    );
+    await writeState(sessionId, state);
+  });
 }
 
 // List all sessions (scan Redis keys or in-memory map)

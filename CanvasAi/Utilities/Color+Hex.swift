@@ -32,6 +32,21 @@ extension Color {
     static let terracotta = Color(hex: "DE7356")
     /// Subtle card border
     static let cardBorder = Color(hex: "E8E4DE")
+
+    /// Deterministic group color from a 6-color palette
+    private static let groupPalette: [Color] = [
+        Color(hex: "DE7356"), // terracotta
+        Color(hex: "5B8DEF"), // blue
+        Color(hex: "6BC77B"), // green
+        Color(hex: "E8A838"), // amber
+        Color(hex: "A86BDB"), // purple
+        Color(hex: "E85B8D"), // pink
+    ]
+
+    static func groupColor(for label: String) -> Color {
+        let hash = abs(label.hashValue)
+        return groupPalette[hash % groupPalette.count]
+    }
 }
 
 // MARK: - Glassmorphism modifier (macOS 14+ substitute for .glassEffect)

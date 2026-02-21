@@ -14,7 +14,7 @@ enum APIError: LocalizedError {
     }
 }
 
-@Observable
+@MainActor @Observable
 class APIService {
     let baseURL = URL(string: "http://localhost:3001")!
     var sessionId: String = "demo-001"

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 class CanvasViewModel {
     // State
     var items: [CanvasItem] = []
@@ -10,17 +10,19 @@ class CanvasViewModel {
     var ambientText: String = ""
     var undoSnapshot: UndoSnapshot?
     var activeCardPrompt: CardPromptState?
+    var detailItem: CanvasItem?
     var searchOpen: Bool = false
     var sessionId: String = "demo-001"
+    var screenCaptureEnabled: Bool = false
 
     // Services
     let api = APIService()
     let ws = WebSocketManager()
     let calendar = CalendarService()
     let screenCapture = ScreenCaptureService()
+    let globalShortcut = GlobalShortcutService()
 
     private var inferDebounceTask: Task<Void, Never>?
-    private var animationTimer: Timer?
     private var nodeIdCounter: Int = Int(Date.now.timeIntervalSince1970 * 1000)
 
     struct UndoSnapshot {
@@ -35,7 +37,12 @@ class CanvasViewModel {
 
     // MARK: - Lifecycle
 
+    private var hasStarted = false
+
     func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
+
         api.sessionId = sessionId
         ws.onMessage = { [weak self] message in
             self?.handleMessage(message)
@@ -43,11 +50,29 @@ class CanvasViewModel {
         ws.connect(sessionId: sessionId)
         calendar.requestAccessAndFetch(api: api)
 
-        // Delay screen capture slightly
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            guard let self else { return }
-            self.screenCapture.start(api: self.api)
+        // Screen capture NOT started automatically — requires explicit opt-in via setScreenCapture(enabled:)
+
+        // Global double-tap Option → screenshot to canvas
+        globalShortcut.onCapture = { [weak self] in
+            self?.captureScreenToCanvas()
         }
+        globalShortcut.start()
+    }
+
+    func setScreenCapture(enabled: Bool) {
+        screenCaptureEnabled = enabled
+        if enabled {
+            screenCapture.start(api: api)
+        } else {
+            screenCapture.stop()
+        }
+    }
+
+    /// Capture full screen screenshot and add as image node to canvas
+    func captureScreenToCanvas() {
+        guard let dataURI = GlobalShortcutService.captureScreen() else { return }
+        GlobalShortcutService.playCaptureConfirmation()
+        addNode(type: .image, content: dataURI)
     }
 
     // MARK: - WebSocket Message Handling (port of App.jsx switch)
@@ -65,9 +90,13 @@ class CanvasViewModel {
             if sessionState.overview.hasContent {
                 overview = sessionState.overview
             }
-            // Clean connections referencing removed items
+            // Restore persisted connections from backend, clean stale refs
             let ids = Set(items.map(\.id))
-            connections = connections.filter { ids.contains($0.fromId) && ids.contains($0.toId) }
+            if !sessionState.connections.isEmpty {
+                connections = sessionState.connections.filter { ids.contains($0.fromId) && ids.contains($0.toId) }
+            } else {
+                connections = connections.filter { ids.contains($0.fromId) && ids.contains($0.toId) }
+            }
 
         case .ambientLabel(let text):
             ambientText = text
@@ -111,17 +140,26 @@ class CanvasViewModel {
                 positions: items.map { ($0.id, $0.position.x, $0.position.y) },
                 reason: reason
             )
-            // Set target positions for animation
-            for move in moves {
-                if let idx = items.firstIndex(where: { $0.id == move.itemId }) {
-                    items[idx].targetPosition = CGPoint(x: move.x, y: move.y)
-                    items[idx].isAnimating = true
+            // Animate items to new positions using SwiftUI animation
+            withAnimation(.easeInOut(duration: 0.5)) {
+                for move in moves {
+                    if let idx = items.firstIndex(where: { $0.id == move.itemId }) {
+                        items[idx].position = CGPoint(x: move.x, y: move.y)
+                    }
                 }
             }
-            startAnimation()
+            // Batch sync final positions to backend after animation
+            let movedIds = Set(moves.map(\.itemId))
+            Task {
+                try? await Task.sleep(for: .milliseconds(550))
+                for item in items where movedIds.contains(item.id) {
+                    try? await api.postItem(item)
+                }
+            }
 
         case .canvasOverview(let themes, let insights, let suggestions):
             overview = Overview(themes: themes, insights: insights, suggestions: suggestions)
+            print("[vm] Overview updated: \(themes.count) themes, \(insights.count) insights, \(suggestions.count) suggestions")
 
         case .canvasCardResponse(let itemId, let response):
             if let idx = items.firstIndex(where: { $0.id == itemId }) {
@@ -171,7 +209,8 @@ class CanvasViewModel {
         )
     }
 
-    func addNode(type: CanvasItem.ItemType, content: String, position: CGPoint? = nil) {
+    @discardableResult
+    func addNode(type: CanvasItem.ItemType, content: String, position: CGPoint? = nil) -> String {
         let id = generateId()
         let pos = position ?? getRadialPosition()
         let item = CanvasItem(
@@ -187,19 +226,22 @@ class CanvasViewModel {
         )
         items.append(item)
 
-        // Sync to backend + analyze + trigger inference
-        Task {
-            do {
-                try await api.postItem(item)
-                try await api.analyzeItem(itemId: id, type: type.rawValue, content: content)
-            } catch {
-                print("[api] addNode error: \(error.localizedDescription)")
+        // Only sync non-empty content to backend (empty = inline editing in progress)
+        if !content.isEmpty {
+            Task {
+                do {
+                    try await api.postItem(item)
+                    try await api.analyzeItem(itemId: id, type: type.rawValue, content: content)
+                } catch {
+                    print("[api] addNode error: \(error.localizedDescription)")
+                }
             }
+            triggerInference(type: type, content: content, itemId: id)
         }
-        triggerInference(type: type, content: content, itemId: id)
 
         // System sound feedback
         NSSound(named: "Pop")?.play()
+        return id
     }
 
     func deleteNode(id: String) {
@@ -209,6 +251,22 @@ class CanvasViewModel {
             do { try await api.deleteItem(id: id) }
             catch { print("[api] deleteNode error: \(error.localizedDescription)") }
         }
+    }
+
+    func updateNodeContent(id: String, content: String) {
+        guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
+        items[idx].content = content
+        // Sync to backend and trigger analysis
+        let item = items[idx]
+        Task {
+            do {
+                try await api.postItem(item)
+                try await api.analyzeItem(itemId: id, type: item.type.rawValue, content: content)
+            } catch {
+                print("[api] updateNodeContent error: \(error.localizedDescription)")
+            }
+        }
+        triggerInference(type: item.type, content: content, itemId: id)
     }
 
     func updateNodePosition(id: String, position: CGPoint) {
@@ -263,46 +321,19 @@ class CanvasViewModel {
 
     func undoRearrange() {
         guard let snapshot = undoSnapshot else { return }
-        for saved in snapshot.positions {
-            if let idx = items.firstIndex(where: { $0.id == saved.id }) {
-                items[idx].targetPosition = CGPoint(x: saved.x, y: saved.y)
-                items[idx].isAnimating = true
-            }
-        }
-        undoSnapshot = nil
-        startAnimation()
-    }
-
-    // MARK: - Animation (port of InfiniteCanvas.jsx rearrangement animation)
-
-    private func startAnimation() {
-        animationTimer?.invalidate()
-        animationTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
-            guard let self else { timer.invalidate(); return }
-
-            var stillAnimating = false
-            for i in self.items.indices {
-                guard self.items[i].isAnimating, let target = self.items[i].targetPosition else { continue }
-
-                let dx = target.x - self.items[i].position.x
-                let dy = target.y - self.items[i].position.y
-                let dist = sqrt(dx * dx + dy * dy)
-
-                if dist < 1 {
-                    self.items[i].position = target
-                    self.items[i].targetPosition = nil
-                    self.items[i].isAnimating = false
-                    Task { try? await self.api.postItem(self.items[i]) }
-                } else {
-                    stillAnimating = true
-                    self.items[i].position.x += dx * 0.12
-                    self.items[i].position.y += dy * 0.12
+        withAnimation(.easeInOut(duration: 0.5)) {
+            for saved in snapshot.positions {
+                if let idx = items.firstIndex(where: { $0.id == saved.id }) {
+                    items[idx].position = CGPoint(x: saved.x, y: saved.y)
                 }
             }
-
-            if !stillAnimating {
-                timer.invalidate()
-                self.animationTimer = nil
+        }
+        let restoredIds = Set(snapshot.positions.map(\.id))
+        undoSnapshot = nil
+        Task {
+            try? await Task.sleep(for: .milliseconds(550))
+            for item in items where restoredIds.contains(item.id) {
+                try? await api.postItem(item)
             }
         }
     }

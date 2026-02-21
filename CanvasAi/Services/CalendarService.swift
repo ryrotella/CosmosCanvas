@@ -1,23 +1,30 @@
 import EventKit
 import Foundation
 
-@Observable
+@MainActor @Observable
 class CalendarService {
     private let eventStore = EKEventStore()
     private(set) var events: [[String: Any]] = []
 
+    private static let isoFormatter = ISO8601DateFormatter()
+
     func requestAccessAndFetch(api: APIService) {
-        eventStore.requestFullAccessToEvents { [weak self] granted, error in
-            guard let self, granted else {
-                print("[calendar] Access denied: \(error?.localizedDescription ?? "unknown")")
-                return
+        Task {
+            do {
+                let granted = try await eventStore.requestFullAccessToEvents()
+                guard granted else {
+                    print("[calendar] Access denied")
+                    return
+                }
+                print("[calendar] Access granted")
+                await fetchEvents(api: api)
+            } catch {
+                print("[calendar] Access error: \(error.localizedDescription)")
             }
-            print("[calendar] Access granted")
-            self.fetchEvents(api: api)
         }
     }
 
-    private func fetchEvents(api: APIService) {
+    private func fetchEvents(api: APIService) async {
         let calendars = eventStore.calendars(for: .event)
         let now = Date()
         guard let twoWeeksOut = Calendar.current.date(byAdding: .day, value: 14, to: now) else { return }
@@ -28,8 +35,8 @@ class CalendarService {
         let eventData = matchedEvents.prefix(20).map { event -> [String: Any] in
             [
                 "title": event.title ?? "Untitled",
-                "startDate": ISO8601DateFormatter().string(from: event.startDate),
-                "endDate": ISO8601DateFormatter().string(from: event.endDate),
+                "startDate": Self.isoFormatter.string(from: event.startDate),
+                "endDate": Self.isoFormatter.string(from: event.endDate),
                 "isAllDay": event.isAllDay,
                 "calendar": event.calendar.title,
             ]
@@ -38,14 +45,11 @@ class CalendarService {
         self.events = eventData
         print("[calendar] Loaded \(eventData.count) events")
 
-        // Send to backend
-        Task {
-            do {
-                try await api.patchState(body: ["calendar_events": eventData])
-                print("[calendar] Sent \(eventData.count) events to backend")
-            } catch {
-                print("[calendar] Failed to send events: \(error.localizedDescription)")
-            }
+        do {
+            try await api.patchState(body: ["calendar_events": eventData])
+            print("[calendar] Sent \(eventData.count) events to backend")
+        } catch {
+            print("[calendar] Failed to send events: \(error.localizedDescription)")
         }
     }
 }

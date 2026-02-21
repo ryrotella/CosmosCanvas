@@ -29,6 +29,7 @@ enum WebSocketMessage {
 struct SessionState: Codable {
     let sessionId: String?
     let canvasItems: [CanvasItem]
+    let connections: [Connection]
     let overview: Overview
     let userProfile: UserProfile?
     let recentInputs: [String]?
@@ -36,6 +37,7 @@ struct SessionState: Codable {
     enum CodingKeys: String, CodingKey {
         case sessionId = "session_id"
         case canvasItems = "canvas_items"
+        case connections
         case overview
         case userProfile = "user_profile"
         case recentInputs = "recent_inputs"
@@ -45,6 +47,7 @@ struct SessionState: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decodeIfPresent(String.self, forKey: .sessionId)
         canvasItems = try container.decodeIfPresent([CanvasItem].self, forKey: .canvasItems) ?? []
+        connections = try container.decodeIfPresent([Connection].self, forKey: .connections) ?? []
         overview = try container.decodeIfPresent(Overview.self, forKey: .overview) ?? .empty
         userProfile = try container.decodeIfPresent(UserProfile.self, forKey: .userProfile)
         recentInputs = try container.decodeIfPresent([String].self, forKey: .recentInputs)

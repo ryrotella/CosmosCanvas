@@ -16,7 +16,7 @@ struct CommandPaletteView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 14))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
                     if loading {
                         ProgressView()
@@ -41,7 +41,7 @@ struct CommandPaletteView: View {
 
                     Text("Esc")
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary.opacity(0.4))
+                        .foregroundStyle(.secondary.opacity(0.4))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Color.secondary.opacity(0.08))

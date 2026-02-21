@@ -20,14 +20,14 @@ struct CentralAINodeView: View {
 
                 Text("AI Overview")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.terracotta)
+                    .foregroundStyle(Color.terracotta)
             }
 
             // Empty state
             if !overview.hasContent {
                 Text("Start collecting your research")
                     .font(.system(size: 13))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 8)
             }
@@ -41,7 +41,7 @@ struct CentralAINodeView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 3)
                             .background(Color.terracotta.opacity(0.12))
-                            .foregroundColor(.terracotta)
+                            .foregroundStyle(Color.terracotta)
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(Color.terracotta.opacity(0.2), lineWidth: 1))
                     }
@@ -54,7 +54,7 @@ struct CentralAINodeView: View {
                     ForEach(overview.insights, id: \.self) { insight in
                         Text(insight)
                             .font(.system(size: 13))
-                            .foregroundColor(.primary.opacity(0.85))
+                            .foregroundStyle(.primary.opacity(0.85))
                             .lineSpacing(2)
                             .padding(.bottom, 4)
                     }
@@ -71,11 +71,11 @@ struct CentralAINodeView: View {
                             HStack(alignment: .top, spacing: 6) {
                                 Image(systemName: "arrow.right")
                                     .font(.system(size: 11))
-                                    .foregroundColor(.terracotta.opacity(0.6))
+                                    .foregroundStyle(Color.terracotta.opacity(0.6))
                                     .padding(.top, 2)
                                 Text(suggestion)
                                     .font(.system(size: 12))
-                                    .foregroundColor(.terracotta.opacity(0.8))
+                                    .foregroundStyle(Color.terracotta.opacity(0.8))
                                     .multilineTextAlignment(.leading)
                             }
                             .padding(.vertical, 4)
@@ -109,8 +109,8 @@ struct CentralAINodeView: View {
         .glassMorphism(
             cornerRadius: 20,
             tint: .white,
-            tintOpacity: 0.45,
-            borderOpacity: 0.3,
+            tintOpacity: 0.85,
+            borderOpacity: 0.4,
             shadowRadius: 16,
             shadowY: 8
         )

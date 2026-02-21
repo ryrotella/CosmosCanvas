@@ -43,7 +43,7 @@ struct CardPromptView: View {
 
             Text(loading ? "..." : "Enter")
                 .font(.system(size: 10))
-                .foregroundColor(.secondary.opacity(0.5))
+                .foregroundStyle(.secondary.opacity(0.5))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Color.secondary.opacity(0.08))

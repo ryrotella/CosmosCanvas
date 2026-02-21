@@ -1,11 +1,15 @@
 import Foundation
 
-@Observable
+@MainActor @Observable
 class WebSocketManager {
     private var task: URLSessionWebSocketTask?
     private(set) var isConnected = false
     private var sessionId: String = "demo-001"
     var onMessage: ((WebSocketMessage) -> Void)?
+    private var listenTask: Task<Void, Never>?
+
+    private static let maxRetries = 10
+    private static let maxBackoff: TimeInterval = 30
 
     func connect(sessionId: String) {
         self.sessionId = sessionId
@@ -15,59 +19,69 @@ class WebSocketManager {
         task = URLSession.shared.webSocketTask(with: url)
         task?.resume()
         print("[ws] Connecting as session \"\(sessionId)\"")
-        listen()
+        startListening()
     }
 
     func disconnect() {
+        listenTask?.cancel()
+        listenTask = nil
         task?.cancel(with: .goingAway, reason: nil)
         task = nil
         isConnected = false
     }
 
-    private func listen() {
-        task?.receive { [weak self] result in
-            guard let self else { return }
+    private func startListening() {
+        listenTask?.cancel()
+        listenTask = Task { [weak self] in
+            var retryCount = 0
+            while !Task.isCancelled {
+                guard let wsTask = self?.task else { return }
+                do {
+                    let message = try await wsTask.receive()
+                    retryCount = 0
+                    if self?.isConnected == false { self?.isConnected = true }
 
-            switch result {
-            case .success(.string(let text)):
-                if !self.isConnected {
-                    DispatchQueue.main.async { self.isConnected = true }
-                }
-                if let data = text.data(using: .utf8),
-                   let message = WebSocketMessage.decode(from: data) {
-                    DispatchQueue.main.async {
-                        self.onMessage?(message)
+                    switch message {
+                    case .string(let text):
+                        if let data = text.data(using: .utf8) {
+                            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                               let type = json["type"] as? String {
+                                print("[ws] Received: \(type)")
+                            }
+                            if let wsMessage = WebSocketMessage.decode(from: data) {
+                                self?.onMessage?(wsMessage)
+                            }
+                        }
+                    case .data(let data):
+                        if let wsMessage = WebSocketMessage.decode(from: data) {
+                            self?.onMessage?(wsMessage)
+                        }
+                    @unknown default:
+                        break
                     }
-                }
-
-            case .success(.data(let data)):
-                if !self.isConnected {
-                    DispatchQueue.main.async { self.isConnected = true }
-                }
-                if let message = WebSocketMessage.decode(from: data) {
-                    DispatchQueue.main.async {
-                        self.onMessage?(message)
-                    }
-                }
-
-            case .failure(let error):
-                print("[ws] Receive error: \(error.localizedDescription)")
-                DispatchQueue.main.async {
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    guard let self else { return }
                     self.isConnected = false
-                }
-                // Auto-reconnect after 2 seconds
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    self.connect(sessionId: self.sessionId)
-                }
-                return
+                    retryCount += 1
 
-            @unknown default:
-                break
-            }
+                    if retryCount > WebSocketManager.maxRetries {
+                        print("[ws] Max retries (\(WebSocketManager.maxRetries)) reached — giving up")
+                        return
+                    }
 
-            // Continue listening
-            if self.isConnected {
-                self.listen()
+                    let delay = min(pow(2.0, Double(retryCount)), WebSocketManager.maxBackoff)
+                    print("[ws] Receive error: \(error.localizedDescription) — retry \(retryCount)/\(WebSocketManager.maxRetries) in \(Int(delay))s")
+
+                    try? await Task.sleep(for: .seconds(delay))
+                    guard !Task.isCancelled else { return }
+
+                    self.task?.cancel(with: .goingAway, reason: nil)
+                    guard let url = URL(string: "ws://localhost:3001?user=\(self.sessionId)") else { return }
+                    self.task = URLSession.shared.webSocketTask(with: url)
+                    self.task?.resume()
+                    print("[ws] Reconnecting as session \"\(self.sessionId)\"")
+                }
             }
         }
     }

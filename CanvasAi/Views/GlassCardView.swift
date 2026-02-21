@@ -83,6 +83,7 @@ struct GlassCardView: View {
         .shadow(color: Color.terracotta.opacity(0.15), radius: 24, y: 10)
         .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
         .transition(.scale.combined(with: .opacity))
+        .accessibilityIdentifier("emptyStateCard")
         .onAppear {
             withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) {
                 shimmer = true

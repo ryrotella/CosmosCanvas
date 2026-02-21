@@ -9,6 +9,7 @@ import {
   groupCanvasItems,
   updateUserProfile,
   updateOverview,
+  addConnection,
 } from "../state.js";
 
 const router = Router();
@@ -276,6 +277,12 @@ async function processToolCalls(sessionId, toolCalls) {
       }
 
       case "connect_canvas_items": {
+        await addConnection(sessionId, {
+          from_item_id: input.from_item_id,
+          to_item_id: input.to_item_id,
+          label: input.label,
+          strength: input.strength || "subtle",
+        });
         broadcast(sessionId, {
           type: "canvas:connect",
           from_item_id: input.from_item_id,
@@ -359,39 +366,81 @@ router.post("/", async (req, res) => {
       position: item.position || { x: item.x, y: item.y },
     }));
 
+    const overviewEmpty = !state.overview || (!state.overview.themes?.length && !state.overview.insights?.length);
+    const totalItems = state.canvas_items.length;
+
+    let overviewInstruction = "";
+    if (totalItems >= 1) {
+      overviewInstruction += `\nYou MUST call generate_overview if total_items >= 1 and current_overview is empty or has fewer themes than the number of distinct items.`;
+    }
+    if (overviewEmpty && totalItems >= 1) {
+      overviewInstruction += `\nCRITICAL: The overview is currently EMPTY. You MUST call generate_overview NOW.`;
+    }
+
     const userContext = `## User context:
 - canvas_items: ${JSON.stringify(canvasSummary)}
 - recent_inputs: ${JSON.stringify(state.recent_inputs)}
 - user_profile: ${JSON.stringify(state.user_profile)}
 - current_overview: ${JSON.stringify(state.overview || {})}
 - current_time: "${new Date().toISOString()}"
-- total_items: ${state.canvas_items.length}
+- total_items: ${totalItems}
 ${extraContext ? `- extra_context: ${extraContext}` : ""}
+${overviewInstruction}
 
 ## Current input:
 "${input}"`;
 
     console.log(`[infer] [${sessionId}] Processing: "${input.slice(0, 80)}"`);
 
-    const response = await client.messages.create({
-      model: SYNTH_MODEL,
-      max_tokens: 1024,
-      system: SYSTEM_PROMPT,
-      tools: TOOLS,
-      messages: [{ role: "user", content: userContext }],
-    });
+    // Tool-use loop: keep calling Claude until it stops requesting tools
+    const MAX_TURNS = 5;
+    const messages = [{ role: "user", content: userContext }];
+    let allToolResults = [];
+    let ambientLabel = "";
 
-    const toolCalls = response.content
-      .filter((block) => block.type === "tool_use")
-      .map((block) => ({ name: block.name, input: block.input, id: block.id }));
+    for (let turn = 0; turn < MAX_TURNS; turn++) {
+      const response = await client.messages.create({
+        model: SYNTH_MODEL,
+        max_tokens: 1024,
+        system: SYSTEM_PROMPT,
+        tools: TOOLS,
+        messages,
+      });
 
-    const textBlocks = response.content
-      .filter((block) => block.type === "text")
-      .map((block) => block.text);
+      // Collect text blocks from this turn
+      const textBlocks = response.content
+        .filter((block) => block.type === "text")
+        .map((block) => block.text);
+      const turnText = textBlocks.join(" ").trim();
+      if (turnText) ambientLabel = turnText;
 
-    const ambientLabel = textBlocks.join(" ").trim();
+      const toolCalls = response.content.filter((block) => block.type === "tool_use");
 
-    const toolResults = await processToolCalls(sessionId, toolCalls);
+      if (toolCalls.length === 0) {
+        // No more tool calls — done
+        break;
+      }
+
+      // Execute tool calls and collect results
+      const mapped = toolCalls.map((block) => ({ name: block.name, input: block.input, id: block.id }));
+      const results = await processToolCalls(sessionId, mapped);
+      allToolResults.push(...results);
+
+      console.log(`[infer] [${sessionId}] Turn ${turn + 1} tools: ${mapped.map((t) => t.name).join(", ")}`);
+
+      // Send tool results back to Claude so it can continue reasoning
+      messages.push({ role: "assistant", content: response.content });
+      messages.push({
+        role: "user",
+        content: toolCalls.map((tc) => ({
+          type: "tool_result",
+          tool_use_id: tc.id,
+          content: JSON.stringify(results.find((r) => r.tool === tc.name)?.result || "done"),
+        })),
+      });
+
+      if (response.stop_reason !== "tool_use") break;
+    }
 
     if (ambientLabel) {
       broadcast(sessionId, { type: "ambient:label", text: ambientLabel });
@@ -399,12 +448,12 @@ ${extraContext ? `- extra_context: ${extraContext}` : ""}
     }
 
     console.log(
-      `[infer] [${sessionId}] Tools: ${toolCalls.length > 0 ? toolCalls.map((t) => t.name).join(", ") : "(none)"}`
+      `[infer] [${sessionId}] Tools: ${allToolResults.length > 0 ? allToolResults.map((t) => t.tool).join(", ") : "(none)"}`
     );
 
     res.json({
       ambient_label: ambientLabel,
-      tool_calls: toolResults,
+      tool_calls: allToolResults,
     });
   } catch (err) {
     console.error("[infer] Error:", err.message);

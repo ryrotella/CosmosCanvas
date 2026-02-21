@@ -1,0 +1,35 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+xcuserdata/
+
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+*.swp
+*~
+.vscode/
+.idea/
+
+# Backend
+backend/node_modules/
+
+# Claude Code
+.claude/

@@ -1,0 +1,436 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04D29CC71AD5245BDB0BA4AD /* OutputCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC2B58DE144F55E3FAF6934 /* OutputCardView.swift */; };
+		2E974FE9D7B768ED0346AE3E /* CardPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD87E0EB857FE6253B2E3945 /* CardPromptView.swift */; };
+		44A69631B54D0D1375B78E02 /* WebSocketMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1346756133CA5610CA30386E /* WebSocketMessage.swift */; };
+		491BBD4A6734E203D524E23A /* WebSocketManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821EFA5FC283F3A049877740 /* WebSocketManager.swift */; };
+		5C9249FDCD3FAF12146644AD /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2CA450CBA4B9714E21784F /* FlowLayout.swift */; };
+		63AAF76E64DB23C7600BB79F /* UndoToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF5050869B8F7A2A497A1D7 /* UndoToastView.swift */; };
+		6DB57A0366B3EA60F79D8F50 /* CanvasViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD93A72346E12B2D1121A7A7 /* CanvasViewModel.swift */; };
+		6EF70A1C6C13FEE553CD0C3E /* PasteboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF42F5D5EC797157E51E5B16 /* PasteboardService.swift */; };
+		71A5ABB50DFEA3171EADF8D3 /* APIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153F1DCEBDE26DAB8E13B7FD /* APIService.swift */; };
+		79E1030837A668C40B63DECC /* DataCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE23607FD16454F4E584B1F /* DataCardView.swift */; };
+		7D1FB809CDD937C4A6AC03BE /* AmbientLabelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA723B34BE42CEFEA6EB13C /* AmbientLabelView.swift */; };
+		8762754A182423F17D5B1C3C /* ConnectionLinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0CE3B2C2EFD9040FF7DE20 /* ConnectionLinesView.swift */; };
+		8AA6217AF1A911182470D550 /* CanvasAiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA97D0327FF581BA18C9AB2 /* CanvasAiApp.swift */; };
+		8B52B9D04FAC397DBDA9B113 /* CommandPaletteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BCD9513A109522A601842A /* CommandPaletteView.swift */; };
+		8FF58DB0DFFBC4F5B57B1421 /* InfiniteCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6196797713E540D16CAB58 /* InfiniteCanvasView.swift */; };
+		970A39B84E5C71E99B51128F /* WarpedGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFF073BE162E27E38813B56D /* WarpedGridView.swift */; };
+		9D0D23C886C10E9474AFDD44 /* CanvasItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFED4E13E365869F73D4CCC2 /* CanvasItem.swift */; };
+		B617BF0375FE1604980D7531 /* GlassCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70605105AE760B3BDA3E82A /* GlassCardView.swift */; };
+		BA79A17B990BC1DBE3507C1C /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000E95A3F187D1570F5A6BC0 /* Color+Hex.swift */; };
+		C651C9D50D167C972061B35B /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BA9BA28CD7090B469747271 /* ScreenCaptureService.swift */; };
+		D43E49C79D83CBF8F3021A62 /* AnimatedPromptBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC674B35B953E0448B84F4F /* AnimatedPromptBarView.swift */; };
+		DB4BA0554FB548407F9BCB85 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96E775469F4805A569AA7C3 /* ContentView.swift */; };
+		E342E063AB32490CCABCB632 /* CentralAINodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E9B03AC64412B997F7EC4D /* CentralAINodeView.swift */; };
+		F35CF8C5B34CC5839EF5E96E /* Overview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ACB5C447C10011F450B88C2 /* Overview.swift */; };
+		F5EEC818D96C0A2260B4A2BA /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4A44D4F3CD99E67EC046E0 /* Connection.swift */; };
+		FB0599317F0185B34509E670 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 034B606857DC76E7BA5173B0 /* CalendarService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000E95A3F187D1570F5A6BC0 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
+		01A3E97261B6E5EE87A3A2BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		034B606857DC76E7BA5173B0 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		1346756133CA5610CA30386E /* WebSocketMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketMessage.swift; sourceTree = "<group>"; };
+		153F1DCEBDE26DAB8E13B7FD /* APIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIService.swift; sourceTree = "<group>"; };
+		4EC674B35B953E0448B84F4F /* AnimatedPromptBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedPromptBarView.swift; sourceTree = "<group>"; };
+		4F0CE3B2C2EFD9040FF7DE20 /* ConnectionLinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionLinesView.swift; sourceTree = "<group>"; };
+		56E9B03AC64412B997F7EC4D /* CentralAINodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CentralAINodeView.swift; sourceTree = "<group>"; };
+		5EC2B58DE144F55E3FAF6934 /* OutputCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputCardView.swift; sourceTree = "<group>"; };
+		821EFA5FC283F3A049877740 /* WebSocketManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketManager.swift; sourceTree = "<group>"; };
+		8ACB5C447C10011F450B88C2 /* Overview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overview.swift; sourceTree = "<group>"; };
+		8BA9BA28CD7090B469747271 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		8F4A44D4F3CD99E67EC046E0 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		A2B64BB7C6B84428FDA2C653 /* CanvasAi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CanvasAi.entitlements; sourceTree = "<group>"; };
+		AD93A72346E12B2D1121A7A7 /* CanvasViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasViewModel.swift; sourceTree = "<group>"; };
+		AF42F5D5EC797157E51E5B16 /* PasteboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardService.swift; sourceTree = "<group>"; };
+		BC6196797713E540D16CAB58 /* InfiniteCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiniteCanvasView.swift; sourceTree = "<group>"; };
+		C4694B9258FADE38CF1C0898 /* CanvasAi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CanvasAi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C96E775469F4805A569AA7C3 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CAA723B34BE42CEFEA6EB13C /* AmbientLabelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientLabelView.swift; sourceTree = "<group>"; };
+		CD87E0EB857FE6253B2E3945 /* CardPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardPromptView.swift; sourceTree = "<group>"; };
+		DAA97D0327FF581BA18C9AB2 /* CanvasAiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasAiApp.swift; sourceTree = "<group>"; };
+		DDF5050869B8F7A2A497A1D7 /* UndoToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoToastView.swift; sourceTree = "<group>"; };
+		DFED4E13E365869F73D4CCC2 /* CanvasItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasItem.swift; sourceTree = "<group>"; };
+		E70605105AE760B3BDA3E82A /* GlassCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCardView.swift; sourceTree = "<group>"; };
+		E8BCD9513A109522A601842A /* CommandPaletteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandPaletteView.swift; sourceTree = "<group>"; };
+		EE2CA450CBA4B9714E21784F /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
+		EFF073BE162E27E38813B56D /* WarpedGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarpedGridView.swift; sourceTree = "<group>"; };
+		FAE23607FD16454F4E584B1F /* DataCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCardView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		17BF1513133E26DBF2A6CF57 /* CanvasAi */ = {
+			isa = PBXGroup;
+			children = (
+				A2B64BB7C6B84428FDA2C653 /* CanvasAi.entitlements */,
+				DAA97D0327FF581BA18C9AB2 /* CanvasAiApp.swift */,
+				C96E775469F4805A569AA7C3 /* ContentView.swift */,
+				01A3E97261B6E5EE87A3A2BA /* Info.plist */,
+				4A299015E1D70F5D7417D707 /* Models */,
+				2DF55063D2BDB0C87CF16CA7 /* Services */,
+				875C508256E10EFAA93AADBA /* Utilities */,
+				59A457E58FC68AD78BB76003 /* ViewModels */,
+				4BCE4C9A1E58DF8E53AF7CDE /* Views */,
+			);
+			path = CanvasAi;
+			sourceTree = "<group>";
+		};
+		2DF55063D2BDB0C87CF16CA7 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				153F1DCEBDE26DAB8E13B7FD /* APIService.swift */,
+				034B606857DC76E7BA5173B0 /* CalendarService.swift */,
+				AF42F5D5EC797157E51E5B16 /* PasteboardService.swift */,
+				8BA9BA28CD7090B469747271 /* ScreenCaptureService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		4A299015E1D70F5D7417D707 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DFED4E13E365869F73D4CCC2 /* CanvasItem.swift */,
+				8F4A44D4F3CD99E67EC046E0 /* Connection.swift */,
+				8ACB5C447C10011F450B88C2 /* Overview.swift */,
+				1346756133CA5610CA30386E /* WebSocketMessage.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4BCE4C9A1E58DF8E53AF7CDE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				CAA723B34BE42CEFEA6EB13C /* AmbientLabelView.swift */,
+				4EC674B35B953E0448B84F4F /* AnimatedPromptBarView.swift */,
+				CD87E0EB857FE6253B2E3945 /* CardPromptView.swift */,
+				56E9B03AC64412B997F7EC4D /* CentralAINodeView.swift */,
+				E8BCD9513A109522A601842A /* CommandPaletteView.swift */,
+				4F0CE3B2C2EFD9040FF7DE20 /* ConnectionLinesView.swift */,
+				FAE23607FD16454F4E584B1F /* DataCardView.swift */,
+				E70605105AE760B3BDA3E82A /* GlassCardView.swift */,
+				BC6196797713E540D16CAB58 /* InfiniteCanvasView.swift */,
+				5EC2B58DE144F55E3FAF6934 /* OutputCardView.swift */,
+				DDF5050869B8F7A2A497A1D7 /* UndoToastView.swift */,
+				EFF073BE162E27E38813B56D /* WarpedGridView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		59A457E58FC68AD78BB76003 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				AD93A72346E12B2D1121A7A7 /* CanvasViewModel.swift */,
+				821EFA5FC283F3A049877740 /* WebSocketManager.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		875C508256E10EFAA93AADBA /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				000E95A3F187D1570F5A6BC0 /* Color+Hex.swift */,
+				EE2CA450CBA4B9714E21784F /* FlowLayout.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		99590729806B5E3E39EC15B4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C4694B9258FADE38CF1C0898 /* CanvasAi.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AFE2A6F8BC711D5CA217105C = {
+			isa = PBXGroup;
+			children = (
+				17BF1513133E26DBF2A6CF57 /* CanvasAi */,
+				99590729806B5E3E39EC15B4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4CE4F0A50A2A5A509A288D2B /* CanvasAi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17F9F548F77EF8DD68F7E52C /* Build configuration list for PBXNativeTarget "CanvasAi" */;
+			buildPhases = (
+				7F496FDA685518B78C538496 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CanvasAi;
+			packageProductDependencies = (
+			);
+			productName = CanvasAi;
+			productReference = C4694B9258FADE38CF1C0898 /* CanvasAi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1F09EFE1D5366E728296DB33 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					4CE4F0A50A2A5A509A288D2B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1BF347E2EAF3D1D47ED98222 /* Build configuration list for PBXProject "CanvasAi" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AFE2A6F8BC711D5CA217105C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4CE4F0A50A2A5A509A288D2B /* CanvasAi */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7F496FDA685518B78C538496 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				71A5ABB50DFEA3171EADF8D3 /* APIService.swift in Sources */,
+				7D1FB809CDD937C4A6AC03BE /* AmbientLabelView.swift in Sources */,
+				D43E49C79D83CBF8F3021A62 /* AnimatedPromptBarView.swift in Sources */,
+				FB0599317F0185B34509E670 /* CalendarService.swift in Sources */,
+				8AA6217AF1A911182470D550 /* CanvasAiApp.swift in Sources */,
+				9D0D23C886C10E9474AFDD44 /* CanvasItem.swift in Sources */,
+				6DB57A0366B3EA60F79D8F50 /* CanvasViewModel.swift in Sources */,
+				2E974FE9D7B768ED0346AE3E /* CardPromptView.swift in Sources */,
+				E342E063AB32490CCABCB632 /* CentralAINodeView.swift in Sources */,
+				BA79A17B990BC1DBE3507C1C /* Color+Hex.swift in Sources */,
+				8B52B9D04FAC397DBDA9B113 /* CommandPaletteView.swift in Sources */,
+				F5EEC818D96C0A2260B4A2BA /* Connection.swift in Sources */,
+				8762754A182423F17D5B1C3C /* ConnectionLinesView.swift in Sources */,
+				DB4BA0554FB548407F9BCB85 /* ContentView.swift in Sources */,
+				79E1030837A668C40B63DECC /* DataCardView.swift in Sources */,
+				5C9249FDCD3FAF12146644AD /* FlowLayout.swift in Sources */,
+				B617BF0375FE1604980D7531 /* GlassCardView.swift in Sources */,
+				8FF58DB0DFFBC4F5B57B1421 /* InfiniteCanvasView.swift in Sources */,
+				04D29CC71AD5245BDB0BA4AD /* OutputCardView.swift in Sources */,
+				F35CF8C5B34CC5839EF5E96E /* Overview.swift in Sources */,
+				6EF70A1C6C13FEE553CD0C3E /* PasteboardService.swift in Sources */,
+				C651C9D50D167C972061B35B /* ScreenCaptureService.swift in Sources */,
+				63AAF76E64DB23C7600BB79F /* UndoToastView.swift in Sources */,
+				970A39B84E5C71E99B51128F /* WarpedGridView.swift in Sources */,
+				491BBD4A6734E203D524E23A /* WebSocketManager.swift in Sources */,
+				44A69631B54D0D1375B78E02 /* WebSocketMessage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0F0CF0F5A3F64E02BB328132 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CanvasAi/CanvasAi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = CanvasAi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.portalcanvas.CanvasAi;
+				PRODUCT_NAME = CanvasAi;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		313663BF7B462A593D868489 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CanvasAi/CanvasAi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = CanvasAi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.portalcanvas.CanvasAi;
+				PRODUCT_NAME = CanvasAi;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7DE8ED6C9C12A2E9411BB7B5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		99F804BB515B458ABB12841B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		17F9F548F77EF8DD68F7E52C /* Build configuration list for PBXNativeTarget "CanvasAi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0F0CF0F5A3F64E02BB328132 /* Debug */,
+				313663BF7B462A593D868489 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1BF347E2EAF3D1D47ED98222 /* Build configuration list for PBXProject "CanvasAi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7DE8ED6C9C12A2E9411BB7B5 /* Debug */,
+				99F804BB515B458ABB12841B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1F09EFE1D5366E728296DB33 /* Project object */;
+}

@@ -1,0 +1,30 @@
+name: CanvasAi
+options:
+  bundleIdPrefix: com.portalcanvas
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+targets:
+  CanvasAi:
+    type: application
+    platform: macOS
+    sources:
+      - path: CanvasAi
+        type: group
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.portalcanvas.CanvasAi
+        PRODUCT_NAME: CanvasAi
+        INFOPLIST_FILE: CanvasAi/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CanvasAi/CanvasAi.entitlements
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: true
+        COMBINE_HIDPI_IMAGES: true
